@@ -1,6 +1,9 @@
 """Project configuration, paths, constants, and feature definitions."""
 
+import os
 from pathlib import Path
+
+os.environ.setdefault("MPLBACKEND", "Agg")
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
