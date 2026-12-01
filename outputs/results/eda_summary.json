@@ -1,0 +1,344 @@
+{
+  "n_raw": 12330,
+  "n_columns": 18,
+  "n_missing": 0,
+  "n_exact_duplicates": 125,
+  "n_clean": 12205,
+  "raw_class_counts": {
+    "0": 10422,
+    "1": 1908
+  },
+  "raw_positive_rate": 0.15474452554744525,
+  "clean_class_counts": {
+    "0": 10297,
+    "1": 1908
+  },
+  "clean_positive_rate": 0.15632937320770177,
+  "bounce_gt_exit_count": 175,
+  "pagevalues_zero_pct": 77.63211798443261,
+  "pagevalues_zero_conv_rate": 0.03905013192612137,
+  "pagevalues_pos_conv_rate": 0.5633699633699634,
+  "pagevalues_pos_share_of_purchases": 0.8060796645702306,
+  "numeric_stats": [
+    {
+      "feature": "Administrative",
+      "min": 0.0,
+      "median": 1.0,
+      "mean": 2.338877509217534,
+      "std": 3.3304363347907953,
+      "max": 27.0,
+      "zero_pct": 46.23514952888161,
+      "skew": 1.9471232484568413,
+      "mean_no_purchase": 2.1434398368456833,
+      "mean_purchase": 3.393605870020964,
+      "median_no_purchase": 1.0,
+      "median_purchase": 2.0,
+      "spearman_r": 0.16447737427823395,
+      "pearson_r": 0.136329897812709,
+      "mannwhitney_u": 7389010.5,
+      "p_value": 8.904562661815607e-74
+    },
+    {
+      "feature": "Administrative_Duration",
+      "min": 0.0,
+      "median": 9.0,
+      "mean": 81.64633084391741,
+      "std": 177.491845424065,
+      "max": 3398.75,
+      "zero_pct": 47.34125358459648,
+      "skew": 5.59215156433079,
+      "mean_no_purchase": 74.63527615807178,
+      "mean_purchase": 119.48324389431184,
+      "median_no_purchase": 0.0,
+      "median_purchase": 52.366666665,
+      "spearman_r": 0.16054590395814677,
+      "pearson_r": 0.0917675027047132,
+      "mannwhitney_u": 7452865.0,
+      "p_value": 2.2200306664424856e-70
+    },
+    {
+      "feature": "Informational",
+      "min": 0.0,
+      "median": 0.0,
+      "mean": 0.508725931995084,
+      "std": 1.2756165946368154,
+      "max": 24.0,
+      "zero_pct": 78.44326095862351,
+      "skew": 4.014172774036889,
+      "mean_no_purchase": 0.45731766533941925,
+      "mean_purchase": 0.7861635220125787,
+      "median_no_purchase": 0.0,
+      "median_purchase": 0.0,
+      "spearman_r": 0.11187316094465333,
+      "pearson_r": 0.09362606354294589,
+      "mannwhitney_u": 8567804.5,
+      "p_value": 4.365437774939066e-35
+    },
+    {
+      "feature": "Informational_Duration",
+      "min": 0.0,
+      "median": 0.0,
+      "mean": 34.82545403103851,
+      "std": 141.4248070394383,
+      "max": 2549.375,
+      "zero_pct": 80.29496108152397,
+      "skew": 7.54029061898854,
+      "mean_no_purchase": 30.60328876360474,
+      "mean_purchase": 57.61142665093658,
+      "median_no_purchase": 0.0,
+      "median_purchase": 0.0,
+      "spearman_r": 0.1102397251673274,
+      "pearson_r": 0.0693575266672155,
+      "mannwhitney_u": 8627711.5,
+      "p_value": 4.053184619781425e-34
+    },
+    {
+      "feature": "ProductRelated",
+      "min": 0.0,
+      "median": 18.0,
+      "mean": 32.04563703400246,
+      "std": 44.59364911594379,
+      "max": 705.0,
+      "zero_pct": 0.311347808275297,
+      "skew": 4.333419394520795,
+      "mean_no_purchase": 29.05040303000874,
+      "mean_purchase": 48.2101677148847,
+      "median_no_purchase": 16.0,
+      "median_purchase": 29.0,
+      "spearman_r": 0.19425669375300758,
+      "pearson_r": 0.1560420721228787,
+      "mannwhitney_u": 6790449.0,
+      "p_value": 3.693607860403177e-102
+    },
+    {
+      "feature": "ProductRelated_Duration",
+      "min": 0.0,
+      "median": 608.9428571,
+      "mean": 1206.9824573712112,
+      "std": 1919.6014003741714,
+      "max": 63973.52223,
+      "zero_pct": 5.161818926669398,
+      "skew": 7.253161075538185,
+      "mean_no_purchase": 1082.976881325396,
+      "mean_purchase": 1876.2096148889045,
+      "median_no_purchase": 526.0,
+      "median_purchase": 1109.90625,
+      "spearman_r": 0.2127144293705069,
+      "pearson_r": 0.15007699306503222,
+      "mannwhitney_u": 6501650.5,
+      "p_value": 4.183328282203313e-122
+    },
+    {
+      "feature": "BounceRates",
+      "min": 0.0,
+      "median": 0.002898551,
+      "mean": 0.020370317181810736,
+      "std": 0.04525544108839358,
+      "max": 0.2,
+      "zero_pct": 45.210979106923396,
+      "skew": 3.162425094079569,
+      "mean_no_purchase": 0.023196678058269398,
+      "mean_purchase": 0.005117152640461215,
+      "median_no_purchase": 0.003921569,
+      "median_purchase": 0.0,
+      "spearman_r": -0.14363615017750342,
+      "pearson_r": -0.14509110030800748,
+      "mannwhitney_u": 11960180.5,
+      "p_value": 1.0600897273692397e-56
+    },
+    {
+      "feature": "ExitRates",
+      "min": 0.0,
+      "median": 0.025,
+      "mean": 0.041465595777222454,
+      "std": 0.04616270247125829,
+      "max": 0.2,
+      "zero_pct": 0.622695616550594,
+      "skew": 2.234644739941294,
+      "mean_no_purchase": 0.04552552543721472,
+      "mean_purchase": 0.019555168256813416,
+      "median_no_purchase": 0.028381703,
+      "median_purchase": 0.016,
+      "spearman_r": -0.25101525931604574,
+      "pearson_r": -0.20432017288175935,
+      "mannwhitney_u": 13742994.5,
+      "p_value": 3.029893668139283e-169
+    },
+    {
+      "feature": "PageValues",
+      "min": 0.0,
+      "median": 0.0,
+      "mean": 5.94957389979615,
+      "std": 18.653671169389426,
+      "max": 361.7637419,
+      "zero_pct": 77.63211798443261,
+      "skew": 6.350982660300597,
+      "mean_no_purchase": 1.9999853094621736,
+      "mean_purchase": 27.264518194696016,
+      "median_no_purchase": 0.0,
+      "median_purchase": 16.758133555,
+      "spearman_r": 0.6257046826252329,
+      "pearson_r": 0.49189397887644215,
+      "mannwhitney_u": 2695294.0,
+      "p_value": 0.0
+    },
+    {
+      "feature": "SpecialDay",
+      "min": 0.0,
+      "median": 0.0,
+      "mean": 0.06194182712003277,
+      "std": 0.1996662198991968,
+      "max": 1.0,
+      "zero_pct": 89.76648914379352,
+      "skew": 3.285901873313549,
+      "mean_no_purchase": 0.06912693017383705,
+      "mean_purchase": 0.023165618448637317,
+      "median_no_purchase": 0.0,
+      "median_purchase": 0.0,
+      "spearman_r": -0.08831135773845533,
+      "pearson_r": -0.08360117263786518,
+      "mannwhitney_u": 10548671.5,
+      "p_value": 1.7404908730735252e-22
+    }
+  ],
+  "categorical_stats": [
+    {
+      "feature": "Month",
+      "n_levels": 10,
+      "chi2": 376.27981735309487,
+      "dof": 9,
+      "p_value": 1.566845182122921e-75,
+      "cramers_v": 0.17347903507612675
+    },
+    {
+      "feature": "OperatingSystems",
+      "n_levels": 8,
+      "chi2": 75.06993069489528,
+      "dof": 7,
+      "p_value": 1.3879876186896117e-13,
+      "cramers_v": 0.07468351095377189
+    },
+    {
+      "feature": "Browser",
+      "n_levels": 13,
+      "chi2": 29.118987068559765,
+      "dof": 12,
+      "p_value": 0.003782803324733625,
+      "cramers_v": 0.03745203848615796
+    },
+    {
+      "feature": "Region",
+      "n_levels": 9,
+      "chi2": 9.679351489812257,
+      "dof": 8,
+      "p_value": 0.28825622872931483,
+      "cramers_v": 0.011728296197089247
+    },
+    {
+      "feature": "TrafficType",
+      "n_levels": 20,
+      "chi2": 359.2248368548344,
+      "dof": 19,
+      "p_value": 1.2632640799926502e-64,
+      "cramers_v": 0.16696710440141593
+    },
+    {
+      "feature": "VisitorType",
+      "n_levels": 3,
+      "chi2": 130.66762667570268,
+      "dof": 2,
+      "p_value": 4.2255708283129954e-29,
+      "cramers_v": 0.10267938777949227
+    },
+    {
+      "feature": "Weekend",
+      "n_levels": 2,
+      "chi2": 9.20480294400973,
+      "dof": 1,
+      "p_value": 0.002413809785581609,
+      "cramers_v": 0.02592870405740032
+    }
+  ],
+  "monthly_conversion": [
+    {
+      "Month": "Feb",
+      "count": 181,
+      "sum": 3,
+      "mean": 0.016574585635359115
+    },
+    {
+      "Month": "Mar",
+      "count": 1860,
+      "sum": 192,
+      "mean": 0.1032258064516129
+    },
+    {
+      "Month": "May",
+      "count": 3329,
+      "sum": 365,
+      "mean": 0.10964253529588465
+    },
+    {
+      "Month": "June",
+      "count": 285,
+      "sum": 29,
+      "mean": 0.10175438596491228
+    },
+    {
+      "Month": "Jul",
+      "count": 432,
+      "sum": 66,
+      "mean": 0.1527777777777778
+    },
+    {
+      "Month": "Aug",
+      "count": 433,
+      "sum": 76,
+      "mean": 0.17551963048498845
+    },
+    {
+      "Month": "Sep",
+      "count": 448,
+      "sum": 86,
+      "mean": 0.19196428571428573
+    },
+    {
+      "Month": "Oct",
+      "count": 549,
+      "sum": 115,
+      "mean": 0.20947176684881602
+    },
+    {
+      "Month": "Nov",
+      "count": 2982,
+      "sum": 760,
+      "mean": 0.25486250838363517
+    },
+    {
+      "Month": "Dec",
+      "count": 1706,
+      "sum": 216,
+      "mean": 0.12661195779601406
+    }
+  ],
+  "visitor_conversion": [
+    {
+      "VisitorType": "New_Visitor",
+      "count": 1693,
+      "sum": 422,
+      "mean": 0.2492616656822209
+    },
+    {
+      "VisitorType": "Other",
+      "count": 81,
+      "sum": 16,
+      "mean": 0.19753086419753085
+    },
+    {
+      "VisitorType": "Returning_Visitor",
+      "count": 10431,
+      "sum": 1470,
+      "mean": 0.14092608570606846
+    }
+  ]
+}
