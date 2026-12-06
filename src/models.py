@@ -350,6 +350,8 @@ def tune_models(
     rf_search.fit(X_dev, y_dev)
     best_rf_params = {k.replace("clf__", ""): v for k, v in rf_search.best_params_.items()}
     best_rf_params["n_estimators"] = 350
+    final_rf_logged_params = dict(rf_search.best_params_)
+    final_rf_logged_params["clf__n_estimators"] = 350
     tuned_pipelines["Random Forest"] = Pipeline(
         [
             ("prep", build_preprocessor(scale_numeric=False)),
@@ -357,8 +359,9 @@ def tune_models(
         ]
     )
     tuning_logs["Random Forest"] = {
-        "best_params": rf_search.best_params_,
+        "best_params": final_rf_logged_params,
         "best_cv_f1": float(rf_search.best_score_),
+        "grid_n_estimators": 200,
         "n_candidates": len(rf_search.cv_results_["params"]),
     }
 

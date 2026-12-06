@@ -7,10 +7,11 @@
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9.1-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![Dataset](https://img.shields.io/badge/UCI_Dataset-12%2C330_Sessions-0F766E?style=for-the-badge)](https://archive.ics.uci.edu/dataset/468)
-[![Best PR-AUC](https://img.shields.io/badge/Best_PR--AUC-0.7509-1B365D?style=for-the-badge)](#3-comparative-model-evaluation-held-out-test-n--2441)
+[![Best PR-AUC](https://img.shields.io/badge/Best_PR--AUC-0.7525-1B365D?style=for-the-badge)](#3-comparative-model-evaluation-held-out-test-n--2441)
 [![Best ROC-AUC](https://img.shields.io/badge/Best_ROC--AUC-0.9308-1B365D?style=for-the-badge)](#3-comparative-model-evaluation-held-out-test-n--2441)
 
-*Turin Polytechnic University in Tashkent (TTPU) — Machine Learning & Artificial Intelligence Course Project (Topic A.1)*
+*Turin Polytechnic University in Tashkent (TTPU) — Machine Learning & Artificial Intelligence Course Project (Topic A.1)*  
+**Group 01:** Muhammad Xudoyberganov · Suhrob Jumanazrov · Mumtoz Otaxonov
 
 [📓 Jupyter Notebook](./Online_Shoppers_Purchasing_Intention.ipynb) · [📄 Academic Report (PDF)](./Online_Shoppers_Purchasing_Intention_Report.pdf) · [📊 Presentation Slides (PDF)](./Online_Shoppers_Purchasing_Intention_Presentation.pdf)
 
@@ -28,12 +29,12 @@ E-commerce platforms need to distinguish **high-intent shoppers** from casual br
 - **Random Forest** — 350-tree bagged ensemble (`min_samples_leaf = 3`, `max_features = 'sqrt'`) capturing non-linear behavioral interactions.
 
 ### ✨ Key Findings at a Glance
-- **Winner:** **Random Forest** achieves the strongest probability ranking and calibration (**PR-AUC = `0.7462`** balanced / **`0.7509`** unweighted, **ROC-AUC = `0.9308`**, **Brier = `0.0741`**), significantly outperforming Logistic Regression ($p = 1.95 \times 10^{-6}$) and SVM ($p = 0.0047$) via paired McNemar tests.
+- **Winner:** **Random Forest** achieves the strongest probability ranking and calibration (**PR-AUC = `0.7462`** balanced / **`0.7525`** unweighted, **ROC-AUC = `0.9308`**, **Brier = `0.0741`** balanced / **`0.0694`** unweighted), significantly outperforming Logistic Regression ($p = 1.95 \times 10^{-6}$) and SVM ($p = 0.0047$) via paired McNemar tests.
 - **ROC-AUC vs. PR-AUC:** While all three models achieve ~`0.93` ROC-AUC, Precision–Recall curves expose Random Forest's **+5.8 percentage-point PR-AUC lead** and **40.8% reduction in false alarms** compared to Logistic Regression (`148` vs. `250` false positives).
 - **Three Independent Experiments:**
-  1. **Pre-Checkout (`PageValues`) Ablation:** Removing `PageValues` drops PR-AUC by ~50% (`0.746 → 0.385` for RF), proving 80.6% of purchases rely on late-session valued page visits.
-  2. **Imbalance vs. Out-of-Fold Thresholding:** Tuning the decision threshold on CV out-of-fold probabilities ($\tau^* = 0.36$ on unweighted RF) lifts Test F1 to **`0.6824`** while preserving peak **`0.7509`** PR-AUC—outperforming `class_weight='balanced'` probability distortion.
-  3. **Chronological Q4 Shift (`Feb–Sep → Oct–Dec`):** Under unseen holiday traffic (`Nov` peak = `25.5%` conversion), Random Forest keeps top ranking (`PR-AUC = 0.6701`), whereas Logistic Regression preserves higher fixed-threshold recall (`F1 = 0.6617`).
+  1. **Pre-Checkout (`PageValues`) Ablation:** Removing `PageValues` drops PR-AUC by ~49% (`0.746 → 0.381` for RF), proving 80.6% of purchases rely on late-session valued page visits.
+  2. **Imbalance vs. Out-of-Fold Thresholding:** Tuning the decision threshold on CV out-of-fold probabilities ($\tau^* = 0.37$ on unweighted RF) lifts Test F1 to **`0.6842`** while preserving peak **`0.7525`** PR-AUC—outperforming `class_weight='balanced'` probability distortion.
+  3. **Chronological Q4 Shift (`Feb–Sep → Oct–Dec`):** Under unseen holiday traffic (`Nov` peak = `25.5%` conversion), Random Forest keeps top ranking (`PR-AUC = 0.6710`), whereas Logistic Regression preserves higher fixed-threshold recall (`F1 = 0.6617`).
 
 ---
 
@@ -66,7 +67,7 @@ E-commerce platforms need to distinguish **high-intent shoppers** from casual br
 1. **Data Integrity & Deduplication:** `12,330` raw rows (`0` missing values) contain `125` exact duplicate zero-duration bounce sessions (`Revenue = FALSE`). Removing duplicates before splitting prevents train–test overlap, leaving **`12,205` unique sessions** (`10,297` negative / `84.37%`, `1,908` positive / `15.63%`).
 2. **Row-Wise Domain Engineering (Zero Cross-Sample Leakage):** Added `Total_Pages`, `Total_Duration`, `Avg_Duration_Per_Page`, `Product_Page_Share`, `Exit_Bounce_Diff`, and `Has_PageValues`.
 3. **Nominal Code Recasting:** `OperatingSystems`, `Browser`, `Region`, and `TrafficType` are integer-encoded *nominal* identifiers—cast to strings and one-hot encoded (`min_frequency=0.01`) rather than treated as ordinal numbers.
-4. **Strict Split & `Pipeline` Encapsulation:** Stratified `80%` Development (`n = 9,764`) / `20%` untouched Held-Out Test (`n = 2,441`). All transformations (`log1p`, `StandardScaler`, `OneHotEncoder`, and `SMOTE` in Exp. 2) are fit strictly on CV training folds inside `scikit-learn` / `imblearn` pipelines.
+4. **Strict Split & `Pipeline` Encapsulation:** Stratified `80%` Development (`n = 9,764`) / `20%` untouched Held-Out Test (`n = 2,441`). All transformations (`log1p`, `StandardScaler`, `OneHotEncoder` producing `64` encoded dimensions, and `SMOTE` in Exp. 2) are fit strictly on CV training folds inside `scikit-learn` / `imblearn` pipelines.
 
 ---
 
@@ -79,7 +80,7 @@ E-commerce platforms need to distinguish **high-intent shoppers** from casual br
 | **SVM (RBF, Platt)** | `C=2.0`, `gamma=0.01`, `balanced` + Platt | 0.673 | 0.5888 | 0.7984 | 0.6778 | 0.9269 | 0.6869 | 0.0783 |
 | **Random Forest** | `350 trees`, `min_samples_leaf=3`, `sqrt`, `balanced_subsample` | **0.688** | **0.6476** | 0.7120 | **0.6783** | **0.9308** | **0.7462** | **0.0741** |
 
-- **With OOF Threshold Tuning (Exp. 2, unweighted RF at $\tau^* = 0.36$):** Test F1 = **`0.6824`**, PR-AUC = **`0.7509`** (`0.6839` under train-only `SMOTE`).
+- **With OOF Threshold Tuning (Exp. 2, unweighted RF at $\tau^* = 0.37$):** Test F1 = **`0.6842`**, PR-AUC = **`0.7525`** (`0.6898` under train-only `SMOTE`).
 
 ---
 

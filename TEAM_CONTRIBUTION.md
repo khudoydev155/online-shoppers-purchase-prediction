@@ -3,19 +3,17 @@
 - **Course:** Machine Learning & Artificial Intelligence (TTPU)
 - **Project Topic:** A.1 — Predicting Online Shopping Purchases (`Revenue`)
 - **Dataset:** UCI Machine Learning Repository — Online Shoppers Purchasing Intention (12,330 sessions)
-- **Group ID:** `GroupXX` *(Replace with your official LMS group number before zipping)*
+- **Group ID:** `Group 01`
 
 ---
 
 ## 1. Team Member Responsibilities
 
-> **Note:** Update the table below with your actual 2–3 group member names and exact split of responsibilities prior to LMS submission.
-
 | Team Member | Role & Primary Responsibilities | Key Deliverables Owned |
 |---|---|---|
-| **[Member 1 Name]** | Problem formulation, exploratory data analysis (EDA), statistical hypothesis testing, feature engineering (`src/eda.py`, `src/preprocessing.py`) | EDA summary, Figures 1–4, dataset preparation & leakage checks |
-| **[Member 2 Name]** | Model development, 5-fold stratified CV hyperparameter tuning, held-out test evaluation & interpretability (`src/models.py`, Jupyter Notebook) | Baseline, Logistic Regression, SVM, Random Forest tuning, Figures 5–8 |
-| **[Member 3 Name]** *(or shared if 2 members)* | Independent experiments (`PageValues` ablation, imbalance/threshold tuning, temporal shift), error analysis, academic report & presentation (`src/experiments.py`) | Figures 9–10, Report PDF (6–10 pages), Presentation PDF (10–15 slides) |
+| **Muhammad Xudoyberganov** | Problem formulation, exploratory data analysis (EDA), statistical hypothesis testing, feature engineering (`src/eda.py`, `src/preprocessing.py`), repository & reproducibility setup | EDA summary, Figures 1–4, dataset preparation, leakage checks, `README.md` & `src/run_all.py` |
+| **Suhrob Jumanazrov** | Model development, 5-fold stratified CV hyperparameter tuning, held-out test evaluation & interpretability (`src/models.py`, `Online_Shoppers_Purchasing_Intention.ipynb`) | Baseline, Logistic Regression, SVM, Random Forest tuning, Figures 5–8, executed notebook |
+| **Mumtoz Otaxonov** | Independent experiments (`PageValues` ablation, imbalance/threshold tuning, temporal shift), error & calibration analysis, academic report & presentation (`src/experiments.py`) | Figures 9–10, Report PDF (9 pages), Presentation PDF (13 slides) |
 
 All group members reviewed the entire codebase, verified reproducibility from start to finish, and prepared jointly for the 15-minute presentation and 5-minute Q&A defense.
 

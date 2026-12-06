@@ -36,52 +36,66 @@ from src.models import compute_classification_metrics
 from src.preprocessing import build_preprocessor, engineer_session_features, load_raw_data
 
 
-def _build_base_estimators(best_params: dict | None = None) -> Dict[str, tuple[bool, object]]:
-    """Return clean (scale_numeric, estimator) templates matching tuned hyperparameters."""
-    lr_c = 1.0
-    svm_c, svm_gamma, svm_kernel = 1.0, "scale", "rbf"
-    rf_depth, rf_leaf, rf_n, rf_mf = 12, 3, 300, "sqrt"
+_UNSET = object()
 
-    if best_params:
-        lr_p = best_params.get("Logistic Regression", {}).get("best_params", {})
-        lr_c = lr_p.get("clf__C", lr_c)
 
-        svm_p = best_params.get("SVM (RBF)", {}).get("best_params", {})
-        svm_c = svm_p.get("clf__C", svm_c)
-        svm_gamma = svm_p.get("clf__gamma", svm_gamma)
-        svm_kernel = svm_p.get("clf__kernel", svm_kernel)
+def _make_estimator(
+    name: str,
+    tuning_logs: dict | None = None,
+    class_weight: object = _UNSET,
+    rf_n_jobs: int = -1,
+) -> tuple[bool, object]:
+    """Instantiate a clean estimator matching tuned hyperparameters.
 
-        rf_p = best_params.get("Random Forest", {}).get("best_params", {})
-        rf_depth = rf_p.get("clf__max_depth", rf_depth)
-        rf_leaf = rf_p.get("clf__min_samples_leaf", rf_leaf)
-        rf_n = rf_p.get("clf__n_estimators", rf_n)
-        rf_mf = rf_p.get("clf__max_features", rf_mf)
+    When ``class_weight`` is ``_UNSET``, uses the tuned setting from ``tuning_logs``
+    (defaulting to ``"balanced"`` for LR/SVM and ``"balanced_subsample"`` for RF).
+    When ``class_weight="balanced_auto"``, selects each model family's balanced
+    weighting mode (``"balanced"`` for LR/SVM; ``"balanced_subsample"`` for RF).
+    """
+    params = (tuning_logs or {}).get(name, {}).get("best_params", {})
+    if class_weight == "balanced_auto":
+        cw = "balanced_subsample" if name == "Random Forest" else "balanced"
+    elif class_weight is _UNSET:
+        default_cw = "balanced_subsample" if name == "Random Forest" else "balanced"
+        cw = params.get("clf__class_weight", default_cw)
+    else:
+        cw = class_weight
 
-    svm_kwargs = {"C": svm_c, "kernel": svm_kernel, "cache_size": 500, "random_state": RANDOM_STATE}
-    if svm_kernel == "rbf":
-        svm_kwargs["gamma"] = svm_gamma
-
-    return {
-        "Logistic Regression": (
+    if name == "Logistic Regression":
+        return (
             True,
-            LogisticRegression(C=lr_c, max_iter=3000, random_state=RANDOM_STATE),
-        ),
-        "SVM (RBF)": (
-            True,
-            CalibratedClassifierCV(SVC(**svm_kwargs), cv=3, method="sigmoid", ensemble=False),
-        ),
-        "Random Forest": (
+            LogisticRegression(
+                C=params.get("clf__C", 1.0),
+                class_weight=cw,
+                max_iter=3000,
+                random_state=RANDOM_STATE,
+            ),
+        )
+    if name == "SVM (RBF)":
+        svm_kwargs = {
+            "C": params.get("clf__C", 1.0),
+            "kernel": params.get("clf__kernel", "rbf"),
+            "class_weight": cw,
+            "cache_size": 500,
+            "random_state": RANDOM_STATE,
+        }
+        if svm_kwargs["kernel"] == "rbf":
+            svm_kwargs["gamma"] = params.get("clf__gamma", "scale")
+        return True, CalibratedClassifierCV(SVC(**svm_kwargs), cv=3, method="sigmoid", ensemble=False)
+    if name == "Random Forest":
+        return (
             False,
             RandomForestClassifier(
-                n_estimators=rf_n,
-                max_depth=rf_depth,
-                min_samples_leaf=rf_leaf,
-                max_features=rf_mf,
+                n_estimators=params.get("clf__n_estimators", 350),
+                max_depth=params.get("clf__max_depth", None),
+                min_samples_leaf=params.get("clf__min_samples_leaf", 3),
+                max_features=params.get("clf__max_features", "sqrt"),
+                class_weight=cw,
                 random_state=RANDOM_STATE,
-                n_jobs=-1,
+                n_jobs=rf_n_jobs,
             ),
-        ),
-    }
+        )
+    raise ValueError(f"Unknown model name: {name}")
 
 
 def experiment_pagevalues_ablation(
@@ -93,47 +107,14 @@ def experiment_pagevalues_ablation(
     tuning_logs: dict,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Experiment 1: Compare Full Features vs Pre-Checkout Features (no PageValues)."""
-    # Use balanced weights matching typical deployment tuning
-    specs = _build_base_estimators(tuning_logs)
     rows = []
     rf_nopv_perm = pd.DataFrame()
 
     X_dev_nopv = X_dev.drop(columns=["PageValues", "Has_PageValues"])
     X_test_nopv = X_test.drop(columns=["PageValues", "Has_PageValues"])
 
-    for name, (scale_num, base_clf) in specs.items():
-        # Match balanced class_weight if selected in tuning
-        best_cw = tuning_logs.get(name, {}).get("best_params", {}).get("clf__class_weight", "balanced")
-        if name == "SVM (RBF)":
-            svm_p = tuning_logs.get(name, {}).get("best_params", {})
-            svm_kwargs = {
-                "C": svm_p.get("clf__C", 1.0),
-                "kernel": svm_p.get("clf__kernel", "rbf"),
-                "class_weight": best_cw,
-                "cache_size": 500,
-                "random_state": RANDOM_STATE,
-            }
-            if svm_kwargs["kernel"] == "rbf":
-                svm_kwargs["gamma"] = svm_p.get("clf__gamma", "scale")
-            clf = CalibratedClassifierCV(SVC(**svm_kwargs), cv=3, method="sigmoid", ensemble=False)
-        elif name == "Logistic Regression":
-            clf = LogisticRegression(
-                C=tuning_logs.get(name, {}).get("best_params", {}).get("clf__C", 1.0),
-                class_weight=best_cw,
-                max_iter=3000,
-                random_state=RANDOM_STATE,
-            )
-        else:
-            rf_p = tuning_logs.get(name, {}).get("best_params", {})
-            clf = RandomForestClassifier(
-                n_estimators=rf_p.get("clf__n_estimators", 300),
-                max_depth=rf_p.get("clf__max_depth", 12),
-                min_samples_leaf=rf_p.get("clf__min_samples_leaf", 3),
-                max_features=rf_p.get("clf__max_features", "sqrt"),
-                class_weight=best_cw,
-                random_state=RANDOM_STATE,
-                n_jobs=-1,
-            )
+    for name in ["Logistic Regression", "SVM (RBF)", "Random Forest"]:
+        scale_num, clf = _make_estimator(name, tuning_logs, rf_n_jobs=-1)
 
         pipe_nopv = Pipeline(
             [
@@ -208,45 +189,13 @@ def experiment_imbalance_and_threshold(
     threshold_curves: Dict[str, dict] = {}
     taus = np.linspace(0.05, 0.90, 86)
 
-    lr_c = tuning_logs.get("Logistic Regression", {}).get("best_params", {}).get("clf__C", 1.0)
-    svm_p = tuning_logs.get("SVM (RBF)", {}).get("best_params", {})
-    svm_c = svm_p.get("clf__C", 1.0)
-    svm_g = svm_p.get("clf__gamma", "scale")
-    svm_k = svm_p.get("clf__kernel", "rbf")
-    rf_p = tuning_logs.get("Random Forest", {}).get("best_params", {})
-
-    def _make_svm(cw=None):
-        kw = {"C": svm_c, "kernel": svm_k, "class_weight": cw, "cache_size": 500, "random_state": RANDOM_STATE}
-        if svm_k == "rbf":
-            kw["gamma"] = svm_g
-        return CalibratedClassifierCV(SVC(**kw), cv=3, method="sigmoid", ensemble=False)
-
-    model_builders = {
-        "Logistic Regression": (
-            True,
-            lambda cw: LogisticRegression(C=lr_c, class_weight=cw, max_iter=3000, random_state=RANDOM_STATE),
-        ),
-        "SVM (RBF)": (True, _make_svm),
-        "Random Forest": (
-            False,
-            lambda cw: RandomForestClassifier(
-                n_estimators=rf_p.get("clf__n_estimators", 300),
-                max_depth=rf_p.get("clf__max_depth", 12),
-                min_samples_leaf=rf_p.get("clf__min_samples_leaf", 3),
-                max_features=rf_p.get("clf__max_features", "sqrt"),
-                class_weight=cw,
-                random_state=RANDOM_STATE,
-                n_jobs=1,
-            ),
-        ),
-    }
-
-    for name, (scale_num, builder) in model_builders.items():
+    for name in ["Logistic Regression", "SVM (RBF)", "Random Forest"]:
         # 1. Default unweighted (tau = 0.50) + 4. OOF Threshold Tuning on unweighted probabilities
+        scale_num, clf_default = _make_estimator(name, tuning_logs, class_weight=None, rf_n_jobs=1)
         pipe_default = Pipeline(
             [
                 ("prep", build_preprocessor(scale_numeric=scale_num)),
-                ("clf", builder(None)),
+                ("clf", clf_default),
             ]
         )
         oof_prob = cross_val_predict(
@@ -273,11 +222,12 @@ def experiment_imbalance_and_threshold(
             "test_f1_at_best_tau": m_opt["f1"],
         }
 
-        # 2. Balanced class weights (tau = 0.50)
+        # 2. Balanced class weights (tau = 0.50; uses balanced_subsample for RF matching tuning)
+        _, clf_bal = _make_estimator(name, tuning_logs, class_weight="balanced_auto", rf_n_jobs=1)
         pipe_bal = Pipeline(
             [
                 ("prep", build_preprocessor(scale_numeric=scale_num)),
-                ("clf", builder("balanced")),
+                ("clf", clf_bal),
             ]
         )
         pipe_bal.fit(X_dev, y_dev)
@@ -287,11 +237,12 @@ def experiment_imbalance_and_threshold(
         rows.append({"model": name, "strategy": "Class Weight Balanced", "threshold": 0.50, **m_bal})
 
         # 3. SMOTE oversampling strictly inside pipeline (fit only on train!)
+        _, clf_smote = _make_estimator(name, tuning_logs, class_weight=None, rf_n_jobs=1)
         pipe_smote = ImbPipeline(
             [
                 ("prep", build_preprocessor(scale_numeric=scale_num)),
                 ("smote", SMOTE(random_state=RANDOM_STATE)),
-                ("clf", builder(None)),
+                ("clf", clf_smote),
             ]
         )
         pipe_smote.fit(X_dev, y_dev)
@@ -304,7 +255,7 @@ def experiment_imbalance_and_threshold(
 
 
 def experiment_temporal_generalization(tuning_logs: dict) -> pd.DataFrame:
-    """Experiment 3: Train on Feb-Sep (n=7,011) and test on Q4 peak Oct-Dec (n=5,194)."""
+    """Experiment 3: Train on Feb-Sep (n=6,968) and test on Q4 peak Oct-Dec (n=5,237)."""
     raw_df = load_raw_data().drop_duplicates().reset_index(drop=True)
     feat_df = engineer_session_features(raw_df)
 
@@ -319,41 +270,10 @@ def experiment_temporal_generalization(tuning_logs: dict) -> pd.DataFrame:
     X_q4 = feat_df.loc[test_mask].drop(columns=[TARGET_COL])
     y_q4 = feat_df.loc[test_mask, TARGET_COL]
 
-    specs = _build_base_estimators(tuning_logs)
     rows = []
 
-    for name, (scale_num, _) in specs.items():
-        best_cw = tuning_logs.get(name, {}).get("best_params", {}).get("clf__class_weight", "balanced")
-        if name == "Logistic Regression":
-            clf = LogisticRegression(
-                C=tuning_logs[name]["best_params"].get("clf__C", 1.0),
-                class_weight=best_cw,
-                max_iter=3000,
-                random_state=RANDOM_STATE,
-            )
-        elif name == "SVM (RBF)":
-            svm_p = tuning_logs[name]["best_params"]
-            kw = {
-                "C": svm_p.get("clf__C", 1.0),
-                "kernel": svm_p.get("clf__kernel", "rbf"),
-                "class_weight": best_cw,
-                "cache_size": 500,
-                "random_state": RANDOM_STATE,
-            }
-            if kw["kernel"] == "rbf":
-                kw["gamma"] = svm_p.get("clf__gamma", "scale")
-            clf = CalibratedClassifierCV(SVC(**kw), cv=3, method="sigmoid", ensemble=False)
-        else:
-            rf_p = tuning_logs[name]["best_params"]
-            clf = RandomForestClassifier(
-                n_estimators=rf_p.get("clf__n_estimators", 300),
-                max_depth=rf_p.get("clf__max_depth", 12),
-                min_samples_leaf=rf_p.get("clf__min_samples_leaf", 3),
-                max_features=rf_p.get("clf__max_features", "sqrt"),
-                class_weight=best_cw,
-                random_state=RANDOM_STATE,
-                n_jobs=-1,
-            )
+    for name in ["Logistic Regression", "SVM (RBF)", "Random Forest"]:
+        scale_num, clf = _make_estimator(name, tuning_logs, rf_n_jobs=-1)
 
         pipe = Pipeline([("prep", build_preprocessor(scale_numeric=scale_num)), ("clf", clf)])
         pipe.fit(X_early, y_early)
